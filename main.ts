@@ -57,6 +57,19 @@ function validateEntry(text: string): void {
   if (bulletCount < 3) {
     throw new Error(`entry needs at least 3 feature bullets, found ${bulletCount}`);
   }
+  // The listing must close by inviting the download; a pitch that
+  // trails off without the ask wastes its final line.
+  const closingLine = ENTRY_LINES[ENTRY_LINES.length - 1] ?? "";
+  if (!closingLine.includes(`Download ${APP_NAME}`)) {
+    throw new Error("entry must close with a download invitation naming the app");
+  }
+  // No blank or padded lines: stray whitespace wastes gate budget
+  // and breaks the tight, scannable phone layout.
+  for (const line of ENTRY_LINES) {
+    if (line !== line.trim() || line.trim() === "") {
+      throw new Error(`entry line is blank or padded: ${JSON.stringify(line)}`);
+    }
+  }
 }
 
 function outputDirectory(): string {
